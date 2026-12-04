@@ -1,6 +1,8 @@
 const board = document.getElementById("game-board");
+const scoreDisplay = document.getElementById("score");
 const boardCells = [];
 let gameMatrix = [];
+let score = 0;
 
 if (board) {
   const grid = document.createDocumentFragment();
@@ -42,6 +44,8 @@ function updateBoard() {
 
 function startGame() {
   gameMatrix = Array.from({ length: 4 }, () => Array(4).fill(0));
+  score = 0;
+  scoreDisplay.textContent = score;
   addTile(2);
   addTile(2);
   updateBoard();
@@ -50,10 +54,13 @@ function startGame() {
 function moveLine(line) {
   const tiles = line.filter((value) => value !== 0);
   const result = [];
+  let points = 0;
 
   for (let i = 0; i < tiles.length; i += 1) {
     if (tiles[i] === tiles[i + 1]) {
-      result.push(tiles[i] * 2);
+      const mergedTile = tiles[i] * 2;
+      result.push(mergedTile);
+      points += mergedTile;
       i += 1;
     } else {
       result.push(tiles[i]);
@@ -61,11 +68,12 @@ function moveLine(line) {
   }
 
   while (result.length < 4) result.push(0);
-  return result;
+  return { result, points };
 }
 
 function move(direction) {
   const nextMatrix = gameMatrix.map((row) => row.slice());
+  let points = 0;
 
   for (let line = 0; line < 4; line += 1) {
     const values = [];
@@ -77,19 +85,22 @@ function move(direction) {
       if (direction === "down") values.push(gameMatrix[3 - i][line]);
     }
 
-    const moved = moveLine(values);
+    const lineMove = moveLine(values);
+    points += lineMove.points;
 
     for (let i = 0; i < 4; i += 1) {
-      if (direction === "left") nextMatrix[line][i] = moved[i];
-      if (direction === "right") nextMatrix[line][3 - i] = moved[i];
-      if (direction === "up") nextMatrix[i][line] = moved[i];
-      if (direction === "down") nextMatrix[3 - i][line] = moved[i];
+      if (direction === "left") nextMatrix[line][i] = lineMove.result[i];
+      if (direction === "right") nextMatrix[line][3 - i] = lineMove.result[i];
+      if (direction === "up") nextMatrix[i][line] = lineMove.result[i];
+      if (direction === "down") nextMatrix[3 - i][line] = lineMove.result[i];
     }
   }
 
   if (JSON.stringify(nextMatrix) === JSON.stringify(gameMatrix)) return;
 
   gameMatrix = nextMatrix;
+  score += points;
+  scoreDisplay.textContent = score;
   addTile(Math.random() < 0.9 ? 2 : 4);
   updateBoard();
 }

@@ -1,5 +1,6 @@
 const board = document.getElementById("game-board");
 const scoreDisplay = document.getElementById("score");
+const newGameButton = document.getElementById("new-game");
 const boardCells = [];
 let gameMatrix = [];
 let score = 0;
@@ -62,7 +63,6 @@ function startGame() {
   addTile(2);
   addTile(2);
   updateBoard();
-  saveGame();
 }
 
 function moveLine(line) {
@@ -126,6 +126,11 @@ if (loadGame()) {
 } else {
   startGame();
 }
+
+newGameButton.addEventListener("click", () => {
+  localStorage.removeItem("2048-game");
+  startGame();
+});
 
 const directions = {
   ArrowUp: "up",

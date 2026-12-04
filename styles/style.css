@@ -29,6 +29,11 @@ h1 {
   min-width: clamp(68px, 25vw, 100px);
 }
 
+.new-game {
+  display: block;
+  margin: 0 0 12px auto;
+}
+
 .board {
   position: relative;
   display: grid;

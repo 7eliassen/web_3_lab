@@ -42,6 +42,19 @@ function updateBoard() {
   });
 }
 
+function saveGame() {
+  localStorage.setItem("2048-game", JSON.stringify({ gameMatrix, score }));
+}
+
+function loadGame() {
+  const game = JSON.parse(localStorage.getItem("2048-game"));
+  if (!game) return false;
+
+  gameMatrix = game.gameMatrix;
+  score = game.score;
+  return true;
+}
+
 function startGame() {
   gameMatrix = Array.from({ length: 4 }, () => Array(4).fill(0));
   score = 0;
@@ -49,6 +62,7 @@ function startGame() {
   addTile(2);
   addTile(2);
   updateBoard();
+  saveGame();
 }
 
 function moveLine(line) {
@@ -103,9 +117,15 @@ function move(direction) {
   scoreDisplay.textContent = score;
   addTile(Math.random() < 0.9 ? 2 : 4);
   updateBoard();
+  saveGame();
 }
 
-startGame();
+if (loadGame()) {
+  scoreDisplay.textContent = score;
+  updateBoard();
+} else {
+  startGame();
+}
 
 const directions = {
   ArrowUp: "up",

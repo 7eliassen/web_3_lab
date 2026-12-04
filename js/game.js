@@ -4,11 +4,16 @@ const newGameButton = document.getElementById("new-game");
 const undoButton = document.getElementById("undo-move");
 const gameOverModal = document.querySelector(".game-over");
 const restartButton = document.querySelector(".game-over__button--secondary");
+const recordForm = document.getElementById("record-form");
+const recordButton = recordForm.querySelector("button[type='submit']");
+const playerName = document.getElementById("player-name");
+const gameOverMessage = document.querySelector(".game-over__message");
 const boardCells = [];
 let gameMatrix = [];
 let score = 0;
 let previousMove = null;
 let gameOver = false;
+let recordSaved = false;
 
 if (board) {
   const grid = document.createDocumentFragment();
@@ -49,7 +54,7 @@ function updateBoard() {
 }
 
 function saveGame() {
-  localStorage.setItem("2048-game", JSON.stringify({ gameMatrix, score, previousMove }));
+  localStorage.setItem("2048-game", JSON.stringify({ gameMatrix, score, previousMove, recordSaved }));
 }
 
 function loadGame() {
@@ -59,6 +64,7 @@ function loadGame() {
   gameMatrix = game.gameMatrix;
   score = game.score;
   previousMove = game.previousMove || null;
+  recordSaved = game.recordSaved || false;
   undoButton.disabled = !previousMove;
   return true;
 }
@@ -68,7 +74,11 @@ function startGame() {
   score = 0;
   previousMove = null;
   gameOver = false;
+  recordSaved = false;
   gameOverModal.classList.remove("game-over--visible");
+  recordForm.hidden = false;
+  recordButton.disabled = false;
+  playerName.value = "";
   undoButton.disabled = true;
   scoreDisplay.textContent = score;
   const tilesCount = Math.floor(Math.random() * 3) + 1;
@@ -95,8 +105,30 @@ function checkGameOver() {
 
   gameOver = true;
   undoButton.disabled = true;
+  gameOverMessage.textContent = recordSaved ? "Ваш рекорд сохранен" : "Игра окончена";
+  recordForm.hidden = recordSaved;
+  recordButton.disabled = recordSaved;
   gameOverModal.classList.add("game-over--visible");
 }
+
+function saveRecord(name) {
+  const records = JSON.parse(localStorage.getItem("2048-records") || "[]");
+  records.push({ name, score, date: new Date().toLocaleDateString("ru-RU") });
+  records.sort((a, b) => b.score - a.score);
+  localStorage.setItem("2048-records", JSON.stringify(records.slice(0, 10)));
+}
+
+recordForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!gameOver || recordSaved) return;
+
+  saveRecord(playerName.value.trim());
+  recordSaved = true;
+  recordButton.disabled = true;
+  recordForm.hidden = true;
+  gameOverMessage.textContent = "Ваш рекорд сохранен";
+  saveGame();
+});
 
 function moveLine(line) {
   const tiles = line.filter((value) => value !== 0);

@@ -6,6 +6,7 @@
   <title>Таблица лидеров</title>
   <link rel="stylesheet" href="styles/style.css">
   <link rel="stylesheet" href="styles/leaderboard.css">
+  <script src="js/leaderboard.js" defer></script>
 </head>
 <body>
   <main class="game leaderboard-page">
@@ -18,13 +19,7 @@
           <th scope="col">Дата</th>
         </tr>
       </thead>
-      <tbody>
-        <tr><td>Анна</td><td>12 480</td><td>04.12.2026</td></tr>
-        <tr><td>Максим</td><td>9 760</td><td>03.12.2026</td></tr>
-        <tr><td>Елена</td><td>8 320</td><td>02.12.2026</td></tr>
-        <tr><td>Илья</td><td>6 540</td><td>01.12.2026</td></tr>
-        <tr><td>София</td><td>4 890</td><td>30.11.2026</td></tr>
-      </tbody>
+      <tbody id="leaderboard-records"></tbody>
     </table>
     <a class="leaderboard-link" href="index.html">Назад к игре</a>
   </main>

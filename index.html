@@ -25,10 +25,10 @@
       <section class="game-over">
         <div class="game-over__dialog">
           <p class="game-over__message">Игра окончена</p>
-          <form class="game-over__form">
+          <form class="game-over__form" id="record-form">
             <label class="game-over__label" for="player-name">Введите имя</label>
-            <input class="game-over__input" id="player-name" name="player-name" type="text" placeholder="Ваше имя">
-            <button class="game-over__button" type="button">Сохранить результат</button>
+            <input class="game-over__input" id="player-name" name="player-name" type="text" placeholder="Ваше имя" required>
+            <button class="game-over__button" type="submit">Сохранить результат</button>
           </form>
           <button class="game-over__button game-over__button--secondary" type="button">Начать заново</button>
         </div>

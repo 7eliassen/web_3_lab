@@ -46,7 +46,7 @@ function updateBoard() {
 }
 
 function saveGame() {
-  localStorage.setItem("2048-game", JSON.stringify({ gameMatrix, score }));
+  localStorage.setItem("2048-game", JSON.stringify({ gameMatrix, score, previousMove }));
 }
 
 function loadGame() {
@@ -55,6 +55,8 @@ function loadGame() {
 
   gameMatrix = game.gameMatrix;
   score = game.score;
+  previousMove = game.previousMove || null;
+  undoButton.disabled = !previousMove;
   return true;
 }
 

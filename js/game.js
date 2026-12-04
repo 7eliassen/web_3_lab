@@ -66,8 +66,10 @@ function startGame() {
   previousMove = null;
   undoButton.disabled = true;
   scoreDisplay.textContent = score;
-  addTile(2);
-  addTile(2);
+  const tilesCount = Math.floor(Math.random() * 3) + 1;
+  for (let i = 0; i < tilesCount; i += 1) {
+    addTile(Math.random() < 0.9 ? 2 : 4);
+  }
   updateBoard();
 }
 

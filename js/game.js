@@ -32,7 +32,7 @@ if (board) {
   board.prepend(grid);
 }
 
-function addTile(value) {
+function getEmptyCells() {
   const emptyCells = [];
 
   for (let row = 0; row < 4; row += 1) {
@@ -41,11 +41,27 @@ function addTile(value) {
     }
   }
 
+  return emptyCells;
+}
+
+function addTile(value) {
+  const emptyCells = getEmptyCells();
   if (emptyCells.length === 0) return;
 
   const [row, column] = emptyCells[Math.floor(Math.random() * emptyCells.length)];
   gameMatrix[row][column] = value;
   return row * 4 + column;
+}
+
+function addRandomTiles() {
+  const count = Math.min(getEmptyCells().length, Math.floor(Math.random() * 2) + 1);
+  const addedTiles = [];
+
+  for (let i = 0; i < count; i += 1) {
+    addedTiles.push(addTile(Math.random() < 0.9 ? 2 : 4));
+  }
+
+  return addedTiles;
 }
 
 function updateCell(index, moves = []) {
@@ -241,8 +257,7 @@ function move(direction) {
   updateBoard(moves);
 
   animationTimer = setTimeout(() => {
-    const newTile = addTile(Math.random() < 0.9 ? 2 : 4);
-    if (newTile !== undefined) updateCell(newTile);
+    addRandomTiles().forEach((index) => updateCell(index));
     checkGameOver();
     saveGame();
     isAnimating = false;

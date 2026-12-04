@@ -31,9 +31,20 @@ h1 {
 
 .board {
   position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: clamp(6px, 2vw, 10px);
+  padding: clamp(6px, 2vw, 10px);
   width: 100%;
   aspect-ratio: 1;
   background-color: black;
+}
+
+.board__cell {
+  min-width: 0;
+  min-height: 0;
+  background-color: white;
 }
 
 @media (max-width: 420px) {

@@ -1,9 +1,11 @@
 const board = document.getElementById("game-board");
 const scoreDisplay = document.getElementById("score");
 const newGameButton = document.getElementById("new-game");
+const undoButton = document.getElementById("undo-move");
 const boardCells = [];
 let gameMatrix = [];
 let score = 0;
+let previousMove = null;
 
 if (board) {
   const grid = document.createDocumentFragment();
@@ -59,6 +61,8 @@ function loadGame() {
 function startGame() {
   gameMatrix = Array.from({ length: 4 }, () => Array(4).fill(0));
   score = 0;
+  previousMove = null;
+  undoButton.disabled = true;
   scoreDisplay.textContent = score;
   addTile(2);
   addTile(2);
@@ -112,10 +116,24 @@ function move(direction) {
 
   if (JSON.stringify(nextMatrix) === JSON.stringify(gameMatrix)) return;
 
+  previousMove = { gameMatrix: gameMatrix.map((row) => row.slice()), score };
+  undoButton.disabled = false;
   gameMatrix = nextMatrix;
   score += points;
   scoreDisplay.textContent = score;
   addTile(Math.random() < 0.9 ? 2 : 4);
+  updateBoard();
+  saveGame();
+}
+
+function undoMove() {
+  if (!previousMove) return;
+
+  gameMatrix = previousMove.gameMatrix;
+  score = previousMove.score;
+  previousMove = null;
+  undoButton.disabled = true;
+  scoreDisplay.textContent = score;
   updateBoard();
   saveGame();
 }
@@ -131,6 +149,8 @@ newGameButton.addEventListener("click", () => {
   localStorage.removeItem("2048-game");
   startGame();
 });
+
+undoButton.addEventListener("click", undoMove);
 
 const directions = {
   ArrowUp: "up",

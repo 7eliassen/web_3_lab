@@ -1,28 +1,38 @@
 .leaderboard-page {
-  text-align: center;
+  width: min(100%, 600px);
 }
 
 .leaderboard-title {
   margin: 0 0 24px;
+  text-align: center;
 }
 
 .leaderboard {
   width: 100%;
   margin: 0 auto 20px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
 }
 
-.leaderboard__row {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 4px;
+.leaderboard th,
+.leaderboard td {
+  width: 33.333%;
+  padding: 12px 8px;
 }
 
-.leaderboard__header {
-  font-weight: 700;
+.leaderboard th:nth-child(2),
+.leaderboard td:nth-child(2) {
+  text-align: center;
+}
+
+.leaderboard th:nth-child(3),
+.leaderboard td:nth-child(3) {
+  text-align: right;
 }
 
 .leaderboard-link {
-  display: inline-block;
-  margin-top: 16px;
+  display: block;
+  width: fit-content;
+  margin: 24px auto 0;
 }

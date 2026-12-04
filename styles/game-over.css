@@ -1,0 +1,35 @@
+.game-over {
+  position: absolute;
+  inset: 0;
+  /* Hidden by default */
+  display: none;
+  place-items: center;
+  padding: 20px;
+  background: rgb(238 228 218 / 85%);
+}
+
+.game-over__dialog {
+  width: min(100%, 320px);
+  padding: 20px;
+  background: white;
+  text-align: center;
+}
+
+.game-over__message {
+  margin: 0 0 16px;
+}
+
+.game-over__form {
+  display: grid;
+  gap: 10px;
+}
+
+.game-over__input,
+.game-over__button {
+  min-height: 40px;
+  padding: 8px 12px;
+}
+
+.game-over__button--secondary {
+  margin-top: 10px;
+}

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2048</title>
   <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/game-over.css">
 </head>
 <body>
   <main class="game">
@@ -15,7 +16,19 @@
         <output class="score__value" id="score">0</output>
       </section>
     </header>
-    <section class="board" id="game-board"></section>
+    <section class="board" id="game-board">
+      <section class="game-over">
+        <div class="game-over__dialog" di>
+          <p class="game-over__message">Игра окончена</p>
+          <form class="game-over__form">
+            <label class="game-over__label" for="player-name">Введите имя</label>
+            <input class="game-over__input" id="player-name" name="player-name" type="text" placeholder="Ваше имя">
+            <button class="game-over__button" type="button">Сохранить результат</button>
+          </form>
+          <button class="game-over__button game-over__button--secondary" type="button">Начать заново</button>
+        </div>
+      </section>
+    </section>
     <a class="leaderboard-link" href="leaderboard.html">Таблица лидеров</a>
   </main>
 </body>

@@ -308,3 +308,25 @@ document.addEventListener("keydown", (event) => {
   event.preventDefault();
   move(directions[event.key]);
 });
+
+let swipeStart;
+
+board.addEventListener("pointerdown", (event) => {
+  if (event.pointerType !== "touch") return;
+  swipeStart = [event.clientX, event.clientY];
+});
+
+board.addEventListener("pointerup", (event) => {
+  if (!swipeStart) return;
+
+  const dx = event.clientX - swipeStart[0];
+  const dy = event.clientY - swipeStart[1];
+  swipeStart = null;
+
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return;
+  move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+});
+
+board.addEventListener("pointercancel", () => {
+  swipeStart = null;
+});

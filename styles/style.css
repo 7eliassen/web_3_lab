@@ -39,6 +39,7 @@ h1 {
 
 .board {
   position: relative;
+  touch-action: none;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: repeat(4, minmax(0, 1fr));

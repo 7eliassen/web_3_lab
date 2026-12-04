@@ -8,6 +8,10 @@
   background: rgb(238 228 218 / 85%);
 }
 
+.game-over--visible {
+  display: grid;
+}
+
 .game-over__dialog {
   width: min(100%, 320px);
   min-width: 0;

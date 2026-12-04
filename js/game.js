@@ -2,10 +2,13 @@ const board = document.getElementById("game-board");
 const scoreDisplay = document.getElementById("score");
 const newGameButton = document.getElementById("new-game");
 const undoButton = document.getElementById("undo-move");
+const gameOverModal = document.querySelector(".game-over");
+const restartButton = document.querySelector(".game-over__button--secondary");
 const boardCells = [];
 let gameMatrix = [];
 let score = 0;
 let previousMove = null;
+let gameOver = false;
 
 if (board) {
   const grid = document.createDocumentFragment();
@@ -64,6 +67,8 @@ function startGame() {
   gameMatrix = Array.from({ length: 4 }, () => Array(4).fill(0));
   score = 0;
   previousMove = null;
+  gameOver = false;
+  gameOverModal.classList.remove("game-over--visible");
   undoButton.disabled = true;
   scoreDisplay.textContent = score;
   const tilesCount = Math.floor(Math.random() * 3) + 1;
@@ -71,6 +76,26 @@ function startGame() {
     addTile(Math.random() < 0.9 ? 2 : 4);
   }
   updateBoard();
+}
+
+function hasMoves() {
+  for (let row = 0; row < 4; row += 1) {
+    for (let column = 0; column < 4; column += 1) {
+      if (gameMatrix[row][column] === 0) return true;
+      if (column < 3 && gameMatrix[row][column] === gameMatrix[row][column + 1]) return true;
+      if (row < 3 && gameMatrix[row][column] === gameMatrix[row + 1][column]) return true;
+    }
+  }
+
+  return false;
+}
+
+function checkGameOver() {
+  if (hasMoves()) return;
+
+  gameOver = true;
+  undoButton.disabled = true;
+  gameOverModal.classList.add("game-over--visible");
 }
 
 function moveLine(line) {
@@ -94,6 +119,8 @@ function moveLine(line) {
 }
 
 function move(direction) {
+  if (gameOver) return;
+
   const nextMatrix = gameMatrix.map((row) => row.slice());
   let points = 0;
 
@@ -127,11 +154,12 @@ function move(direction) {
   scoreDisplay.textContent = score;
   addTile(Math.random() < 0.9 ? 2 : 4);
   updateBoard();
+  checkGameOver();
   saveGame();
 }
 
 function undoMove() {
-  if (!previousMove) return;
+  if (!previousMove || gameOver) return;
 
   gameMatrix = previousMove.gameMatrix;
   score = previousMove.score;
@@ -145,14 +173,18 @@ function undoMove() {
 if (loadGame()) {
   scoreDisplay.textContent = score;
   updateBoard();
+  checkGameOver();
 } else {
   startGame();
 }
 
-newGameButton.addEventListener("click", () => {
+function newGame() {
   localStorage.removeItem("2048-game");
   startGame();
-});
+}
+
+newGameButton.addEventListener("click", newGame);
+restartButton.addEventListener("click", newGame);
 
 undoButton.addEventListener("click", undoMove);
 

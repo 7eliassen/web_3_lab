@@ -1,5 +1,6 @@
 const board = document.getElementById("game-board");
 const boardCells = [];
+let gameMatrix = [];
 
 if (board) {
   const grid = document.createDocumentFragment();
@@ -7,10 +8,7 @@ if (board) {
   for (let row = 0; row < 4; row += 1) {
     for (let column = 0; column < 4; column += 1) {
       const cell = document.createElement("div");
-
       cell.className = "board__cell";
-      cell.dataset.row = row;
-      cell.dataset.column = column;
       boardCells.push(cell);
       grid.append(cell);
     }
@@ -19,30 +17,95 @@ if (board) {
   board.prepend(grid);
 }
 
-function startGame() {
-  boardCells.forEach((cell) => {
-    cell.textContent = "";
-    delete cell.dataset.value;
-  });
+function addTile(value) {
+  const emptyCells = [];
 
-  const freeCells = [...boardCells];
-
-  for (let tile = 0; tile < 2 && freeCells.length > 0; tile += 1) {
-    const randomIndex = Math.floor(Math.random() * freeCells.length);
-    const cell = freeCells.splice(randomIndex, 1)[0];
-
-    cell.dataset.value = "2";
-    cell.textContent = "2";
+  for (let row = 0; row < 4; row += 1) {
+    for (let column = 0; column < 4; column += 1) {
+      if (gameMatrix[row][column] === 0) emptyCells.push([row, column]);
+    }
   }
+
+  if (emptyCells.length === 0) return;
+
+  const [row, column] = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+  gameMatrix[row][column] = value;
+}
+
+function updateBoard() {
+  boardCells.forEach((cell, index) => {
+    const row = Math.floor(index / 4);
+    const column = index % 4;
+    cell.textContent = gameMatrix[row][column] || "";
+  });
+}
+
+function startGame() {
+  gameMatrix = Array.from({ length: 4 }, () => Array(4).fill(0));
+  addTile(2);
+  addTile(2);
+  updateBoard();
+}
+
+function moveLine(line) {
+  const tiles = line.filter((value) => value !== 0);
+  const result = [];
+
+  for (let i = 0; i < tiles.length; i += 1) {
+    if (tiles[i] === tiles[i + 1]) {
+      result.push(tiles[i] * 2);
+      i += 1;
+    } else {
+      result.push(tiles[i]);
+    }
+  }
+
+  while (result.length < 4) result.push(0);
+  return result;
+}
+
+function move(direction) {
+  const nextMatrix = gameMatrix.map((row) => row.slice());
+
+  for (let line = 0; line < 4; line += 1) {
+    const values = [];
+
+    for (let i = 0; i < 4; i += 1) {
+      if (direction === "left") values.push(gameMatrix[line][i]);
+      if (direction === "right") values.push(gameMatrix[line][3 - i]);
+      if (direction === "up") values.push(gameMatrix[i][line]);
+      if (direction === "down") values.push(gameMatrix[3 - i][line]);
+    }
+
+    const moved = moveLine(values);
+
+    for (let i = 0; i < 4; i += 1) {
+      if (direction === "left") nextMatrix[line][i] = moved[i];
+      if (direction === "right") nextMatrix[line][3 - i] = moved[i];
+      if (direction === "up") nextMatrix[i][line] = moved[i];
+      if (direction === "down") nextMatrix[3 - i][line] = moved[i];
+    }
+  }
+
+  if (JSON.stringify(nextMatrix) === JSON.stringify(gameMatrix)) return;
+
+  gameMatrix = nextMatrix;
+  addTile(Math.random() < 0.9 ? 2 : 4);
+  updateBoard();
 }
 
 startGame();
 
-const arrowKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+const directions = {
+  ArrowUp: "up",
+  ArrowDown: "down",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+};
 
 document.addEventListener("keydown", (event) => {
-  if (arrowKeys.includes(event.key)) {
-    console.log("Arrow key event:", event);
-  }
-});
+  if (!directions[event.key]) return;
 
+  event.preventDefault();
+  move(directions[event.key]);
+});

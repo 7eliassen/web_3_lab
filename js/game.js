@@ -170,18 +170,21 @@ function moveLine(line) {
   const sources = [];
   let points = 0;
 
-  for (let i = 0; i < tiles.length; i += 1) {
-    if (tiles[i + 1] && tiles[i].value === tiles[i + 1].value) {
-      const mergedTile = tiles[i].value * 2;
+  tiles.forEach((tile) => {
+    result.push(tile.value);
+    sources.push([tile.index]);
+
+    while (result.length > 1 && result[result.length - 1] === result[result.length - 2]) {
+      const mergedTile = result.pop() * 2;
+      result.pop();
+      const currentSources = sources.pop();
+      const previousSources = sources.pop();
+
       result.push(mergedTile);
-      sources.push([tiles[i].index, tiles[i + 1].index]);
+      sources.push(previousSources.concat(currentSources));
       points += mergedTile;
-      i += 1;
-    } else {
-      result.push(tiles[i].value);
-      sources.push([tiles[i].index]);
     }
-  }
+  });
 
   while (result.length < 4) result.push(0);
   return { result, sources, points };

@@ -18,7 +18,7 @@
 .leaderboard th,
 .leaderboard td {
   width: 33.333%;
-  padding: 12px 8px;
+  padding: 12px 6px;
 }
 
 .leaderboard th:nth-child(2),
@@ -35,4 +35,16 @@
   display: block;
   width: fit-content;
   margin: 24px auto 0;
+}
+
+@media (max-width: 420px) {
+  .leaderboard-title {
+    margin-bottom: 16px;
+  }
+
+  .leaderboard th,
+  .leaderboard td {
+    padding: 9px 4px;
+    font-size: clamp(10px, 5vw, 16px);
+  }
 }

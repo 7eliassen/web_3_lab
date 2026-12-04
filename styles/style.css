@@ -16,15 +16,21 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: clamp(8px, 4vw, 16px);
   margin-bottom: 22px;
 }
 
+h1 {
+  margin: 0;
+  font-size: clamp(36px, 18vw, 80px);
+}
+
 .score {
-  min-width: 100px;
+  min-width: clamp(68px, 25vw, 100px);
 }
 
 .board {
+  position: relative;
   width: 100%;
   aspect-ratio: 1;
   background-color: black;
@@ -33,5 +39,15 @@ body {
 @media (max-width: 420px) {
   body {
     padding: 24px 16px;
+  }
+
+  .game__header {
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 320px) {
+  body {
+    padding: 20px 10px;
   }
 }

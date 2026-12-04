@@ -4,13 +4,14 @@
   /* Hidden by default */
   display: none;
   place-items: center;
-  padding: 20px;
+  padding: clamp(8px, 4vw, 20px);
   background: rgb(238 228 218 / 85%);
 }
 
 .game-over__dialog {
   width: min(100%, 320px);
-  padding: 20px;
+  min-width: 0;
+  padding: clamp(10px, 5vw, 20px);
   background: white;
   text-align: center;
 }
@@ -26,8 +27,12 @@
 
 .game-over__input,
 .game-over__button {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 40px;
   padding: 8px 12px;
+  white-space: normal;
 }
 
 .game-over__button--secondary {

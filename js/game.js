@@ -49,7 +49,12 @@ function updateBoard() {
   boardCells.forEach((cell, index) => {
     const row = Math.floor(index / 4);
     const column = index % 4;
-    cell.textContent = gameMatrix[row][column] || "";
+    const value = gameMatrix[row][column];
+    const progress = value ? Math.min(Math.log2(value / 2) / 10, 1) : 0;
+    const channel = Math.round(219 * (1 - progress));
+
+    cell.textContent = value || "";
+    cell.style.backgroundColor = value ? `rgb(255, ${channel}, ${channel})` : "";
   });
 }
 

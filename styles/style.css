@@ -27,6 +27,25 @@ h1 {
 
 .score {
   min-width: clamp(68px, 25vw, 100px);
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #bbada0;
+  color: white;
+  text-align: center;
+}
+
+.score__label,
+.score__value {
+  display: block;
+}
+
+.score__label {
+  font-size: 12px;
+}
+
+.score__value {
+  font-size: 22px;
+  font-weight: 700;
 }
 
 .game__controls {
@@ -35,6 +54,28 @@ h1 {
   justify-content: flex-end;
   gap: 8px;
   margin-bottom: 12px;
+}
+
+.game__controls button,
+.leaderboard-link {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 1px solid #776e65;
+  border-radius: 4px;
+  background: transparent;
+  color: #776e65;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.game__controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.game > .leaderboard-link {
+  margin-top: 16px;
 }
 
 .board {

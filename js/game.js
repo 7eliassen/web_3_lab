@@ -14,6 +14,8 @@ let score = 0;
 let previousMove = null;
 let gameOver = false;
 let recordSaved = false;
+let isAnimating = false;
+let animationTimer;
 
 if (board) {
   const grid = document.createDocumentFragment();
@@ -43,19 +45,43 @@ function addTile(value) {
 
   const [row, column] = emptyCells[Math.floor(Math.random() * emptyCells.length)];
   gameMatrix[row][column] = value;
+  return row * 4 + column;
 }
 
-function updateBoard() {
-  boardCells.forEach((cell, index) => {
-    const row = Math.floor(index / 4);
-    const column = index % 4;
-    const value = gameMatrix[row][column];
-    const progress = value ? Math.min(Math.log2(value / 2) / 10, 1) : 0;
-    const channel = Math.round(219 * (1 - progress));
+function updateCell(index, moves = []) {
+  const cell = boardCells[index];
+  const row = Math.floor(index / 4);
+  const column = index % 4;
+  const value = gameMatrix[row][column];
+  const progress = value ? Math.min(Math.log2(value / 2) / 10, 1) : 0;
+  const channel = Math.round(219 * (1 - progress));
+  cell.replaceChildren();
+  cell.style.backgroundColor = "";
 
-    cell.textContent = value || "";
-    cell.style.backgroundColor = value ? `rgb(255, ${channel}, ${channel})` : "";
-  });
+  if (!value) return;
+
+  const tile = document.createElement("div");
+  tile.className = "board__tile";
+  tile.textContent = value;
+  tile.style.backgroundColor = `rgb(255, ${channel}, ${channel})`;
+  cell.append(tile);
+
+  const move = moves.find((item) => item.to === index);
+  if (move) {
+    const from = move.from.map((position) => boardCells[position].getBoundingClientRect());
+    const to = cell.getBoundingClientRect();
+    const x = from.reduce((sum, rect) => sum + rect.left + rect.width / 2, 0) / from.length - to.left - to.width / 2;
+    const y = from.reduce((sum, rect) => sum + rect.top + rect.height / 2, 0) / from.length - to.top - to.height / 2;
+
+    tile.animate(
+      [{ transform: `translate(${x}px, ${y}px)` }, { transform: "translate(0, 0)" }],
+      { duration: 180, easing: "ease-out" },
+    );
+  }
+}
+
+function updateBoard(moves = []) {
+  boardCells.forEach((_, index) => updateCell(index, moves));
 }
 
 function saveGame() {
@@ -75,6 +101,8 @@ function loadGame() {
 }
 
 function startGame() {
+  clearTimeout(animationTimer);
+  isAnimating = false;
   gameMatrix = Array.from({ length: 4 }, () => Array(4).fill(0));
   score = 0;
   previousMove = null;
@@ -136,67 +164,90 @@ recordForm.addEventListener("submit", (event) => {
 });
 
 function moveLine(line) {
-  const tiles = line.filter((value) => value !== 0);
+  const tiles = line.map((value, index) => ({ value, index })).filter((tile) => tile.value);
   const result = [];
+  const sources = [];
   let points = 0;
 
   for (let i = 0; i < tiles.length; i += 1) {
-    if (tiles[i] === tiles[i + 1]) {
-      const mergedTile = tiles[i] * 2;
+    if (tiles[i + 1] && tiles[i].value === tiles[i + 1].value) {
+      const mergedTile = tiles[i].value * 2;
       result.push(mergedTile);
+      sources.push([tiles[i].index, tiles[i + 1].index]);
       points += mergedTile;
       i += 1;
     } else {
-      result.push(tiles[i]);
+      result.push(tiles[i].value);
+      sources.push([tiles[i].index]);
     }
   }
 
   while (result.length < 4) result.push(0);
-  return { result, points };
+  return { result, sources, points };
+}
+
+function cellIndex(direction, line, index) {
+  if (direction === "left") return line * 4 + index;
+  if (direction === "right") return line * 4 + 3 - index;
+  if (direction === "up") return index * 4 + line;
+  return (3 - index) * 4 + line;
 }
 
 function move(direction) {
-  if (gameOver) return;
+  if (gameOver || isAnimating) return;
 
   const nextMatrix = gameMatrix.map((row) => row.slice());
+  const moves = [];
   let points = 0;
 
   for (let line = 0; line < 4; line += 1) {
     const values = [];
 
     for (let i = 0; i < 4; i += 1) {
-      if (direction === "left") values.push(gameMatrix[line][i]);
-      if (direction === "right") values.push(gameMatrix[line][3 - i]);
-      if (direction === "up") values.push(gameMatrix[i][line]);
-      if (direction === "down") values.push(gameMatrix[3 - i][line]);
+      const position = cellIndex(direction, line, i);
+      values.push(gameMatrix[Math.floor(position / 4)][position % 4]);
     }
 
     const lineMove = moveLine(values);
     points += lineMove.points;
 
     for (let i = 0; i < 4; i += 1) {
-      if (direction === "left") nextMatrix[line][i] = lineMove.result[i];
-      if (direction === "right") nextMatrix[line][3 - i] = lineMove.result[i];
-      if (direction === "up") nextMatrix[i][line] = lineMove.result[i];
-      if (direction === "down") nextMatrix[3 - i][line] = lineMove.result[i];
+      const position = cellIndex(direction, line, i);
+      const row = Math.floor(position / 4);
+      const column = position % 4;
+      nextMatrix[row][column] = lineMove.result[i];
+
+      if (lineMove.result[i]) {
+        moves.push({
+          from: lineMove.sources[i].map((source) => cellIndex(direction, line, source)),
+          to: position,
+        });
+      }
     }
   }
 
   if (JSON.stringify(nextMatrix) === JSON.stringify(gameMatrix)) return;
 
   previousMove = { gameMatrix: gameMatrix.map((row) => row.slice()), score };
-  undoButton.disabled = false;
   gameMatrix = nextMatrix;
   score += points;
   scoreDisplay.textContent = score;
-  addTile(Math.random() < 0.9 ? 2 : 4);
-  updateBoard();
-  checkGameOver();
-  saveGame();
+  isAnimating = true;
+  undoButton.disabled = true;
+  updateBoard(moves);
+
+  animationTimer = setTimeout(() => {
+    const newTile = addTile(Math.random() < 0.9 ? 2 : 4);
+    if (newTile !== undefined) updateCell(newTile);
+    checkGameOver();
+    saveGame();
+    isAnimating = false;
+    undoButton.disabled = gameOver;
+  }, 200);
 }
 
 function undoMove() {
-  if (!previousMove || gameOver) return;
+  if (!previousMove || gameOver || isAnimating) return;
 
   gameMatrix = previousMove.gameMatrix;
   score = previousMove.score;
